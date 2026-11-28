@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админка | Аналитика</title>
+    <style>
+        body {
+            background-color: #12151a;
+            color: #f1f5f9;
+            font-family: sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .card {
+            background: #1e232b;
+            border: 1px solid #2e3642;
+            border-radius: 16px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        h1 {
+            color: #f97316;
+            margin-top: 0;
+            font-size: 24px;
+        }
+        .count {
+            font-size: 64px;
+            font-weight: bold;
+            color: #4ade80;
+            margin: 20px 0;
+        }
+        .btn {
+            background: linear-gradient(135deg, #f97316, #ea580c);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            text-decoration: none;
+        }
+        .btn:hover {
+            box-shadow: 0 0 15px rgba(249, 115, 22, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Статистика сайта</h1>
+        <p>remont-kotlov-almaty.com.kz</p>
+        <div class="count">{{ visits }}</div>
+        <button class="btn" onclick="location.reload()">Обновить</button>
+    </div>
+</body>
+</html>
