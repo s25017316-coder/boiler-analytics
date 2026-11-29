@@ -1,17 +1,24 @@
 import os
 from flask import Flask, render_template
 from flask_cors import CORS
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
 
 app = Flask(__name__)
 CORS(app) # Без этого твой основной сайт не сможет отправлять сюда плюс просмотры
+
+# 1. Подключаем защиту от спама (F5) по IP-адресу
+limiter = Limiter(
+    get_remote_address,
+    app=app,
+    default_limits=["1000 per day"] # Общий лимит, чтобы сервер не положили DDoS-атакой
+)
 
 @app.route('/')
 def home():
     return render_template('index.html')
 
 STATS_FILE = 'visits.txt'
-
-# ... дальше весь твой код (get_visits, add_visit, track) оставь как есть, там всё правильно! ...
 
 def get_visits():
     if not os.path.exists(STATS_FILE):
@@ -24,8 +31,10 @@ def add_visit():
     with open(STATS_FILE, 'w') as f:
         f.write(str(visits))
 
-# Путь для скрытого счетчика
+# 2. ЗАЩИТА ОТ F5: Защищаем счетчик
+# Теперь, если человек жмет F5 как сумасшедший, засчитается только 1 просмотр в минуту
 @app.route('/track')
+@limiter.limit("1 per minute") 
 def track():
     add_visit()
     return "ok"
