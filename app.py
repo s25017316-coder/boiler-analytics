@@ -43,14 +43,15 @@ def get_reviews():
     except (json.JSONDecodeError, OSError):
         return []
 
-def add_review(name, text, rating, boiler='', date=''):
+def add_review(name, text, rating, boiler='', date='', photo=''):
     reviews = get_reviews()
     reviews.insert(0, {
         'name': name,
         'text': text,
         'rating': rating,
         'boiler': boiler,
-        'date': date
+        'date': date,
+        'photo': photo
     })
     with open(REVIEWS_FILE, 'w', encoding='utf-8') as f:
         json.dump(reviews[-100:], f, ensure_ascii=False)
@@ -80,6 +81,7 @@ def create_review():
     text = str(data.get('text', '')).strip()
     boiler = str(data.get('boiler', '')).strip()
     date = str(data.get('date', '')).strip()
+    photo = str(data.get('photo', '')).strip()
     try:
         rating = int(data.get('rating', 5))
     except (TypeError, ValueError):
@@ -90,7 +92,9 @@ def create_review():
     if not (10 <= len(text) <= 1000):
         return jsonify({'error': 'Введите отзыв от 10 до 1000 символов'}), 400
     rating = max(1, min(5, rating))
-    add_review(name, text, rating, boiler, date)
+    if len(photo) > 2_500_000:
+        return jsonify({'error': 'Фото слишком большое'}), 400
+    add_review(name, text, rating, boiler, date, photo)
     return jsonify({'ok': True})
 
 if __name__ == '__main__':
