@@ -11,76 +11,163 @@
             margin: 0;
             color: #10253d;
             font-family: "Segoe UI", Arial, sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: center;
             background: linear-gradient(145deg, #edf8ff 0%, #b8def5 58%, #75b5dc 100%);
         }
-        .card {
-            width: min(440px, calc(100% - 32px));
-            background: rgba(255,255,255,.78);
-            border: 1px solid rgba(255,255,255,.9);
-            border-radius: 24px;
+        .layout {
+            display: grid;
+            grid-template-columns: 230px minmax(0, 1fr);
+            min-height: 100vh;
+        }
+        .sidebar {
+            padding: 28px 18px;
+            background: rgba(15, 42, 68, .94);
+            color: white;
+            box-shadow: 12px 0 30px rgba(49,112,154,.12);
+        }
+        .brand {
+            margin-bottom: 28px;
+            padding: 0 12px;
+        }
+        .brand strong { display: block; font-size: 18px; }
+        .brand span { color: #a9c7dd; font-size: 12px; }
+        .menu {
+            display: grid;
+            gap: 8px;
+        }
+        .menu-button {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            padding: 13px 14px;
+            border: 0;
+            border-radius: 10px;
+            background: transparent;
+            color: #d5e7f3;
+            font: inherit;
+            font-weight: 700;
+            text-align: left;
+            cursor: pointer;
+        }
+        .menu-button:hover,
+        .menu-button.active {
+            background: rgba(255,255,255,.13);
+            color: white;
+        }
+        .menu-button::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            margin-right: 10px;
+            border-radius: 50%;
+            background: #6dc1ef;
+        }
+        .main {
+            width: 100%;
+            max-width: 1100px;
+            margin: 0 auto;
             padding: 38px;
-            text-align: center;
-            box-shadow: 0 20px 55px rgba(49,112,154,.24);
-            backdrop-filter: blur(12px);
         }
-        h1 {
-            color: #2878b9;
-            margin-top: 0;
-            font-size: 24px;
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
         }
-        .count {
-            font-size: 64px;
-            font-weight: bold;
-            color: #f97316;
-            margin: 18px 0;
+        h1 { margin: 0; color: #2878b9; font-size: 28px; }
+        .view { display: none; }
+        .view.active { display: block; }
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
         }
+        .metric,
+        .panel {
+            background: rgba(255,255,255,.82);
+            border: 1px solid rgba(255,255,255,.95);
+            border-radius: 18px;
+            box-shadow: 0 14px 38px rgba(49,112,154,.16);
+            backdrop-filter: blur(10px);
+        }
+        .metric { padding: 22px; }
+        .metric span { display: block; color: #668198; margin-bottom: 8px; }
+        .metric strong { font-size: 38px; color: #2878b9; }
+        .panel { padding: 22px; }
+        .review-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+        .review-item {
+            padding: 16px;
+            border: 1px solid #d6e6f2;
+            border-radius: 14px;
+            background: white;
+        }
+        .review-item strong { color: #2878b9; }
+        .review-stars { color: #f59e0b; float: right; }
+        .review-item p { margin: 10px 0 0; color: #536c80; line-height: 1.45; }
+        .review-empty { color: #668198; text-align: center; padding: 30px; }
         .btn {
             background: linear-gradient(135deg, #f97316, #ea580c);
             color: white;
             border: none;
-            padding: 10px 20px;
+            padding: 10px 16px;
             border-radius: 8px;
             cursor: pointer;
-            font-weight: bold;
-            text-decoration: none;
+            font-weight: 700;
         }
-        .btn:hover {
-            box-shadow: 0 0 15px rgba(249, 115, 22, 0.4);
+        @media (max-width: 760px) {
+            .layout { grid-template-columns: 1fr; }
+            .sidebar { padding: 16px; }
+            .brand { margin-bottom: 12px; }
+            .menu { grid-template-columns: 1fr 1fr; }
+            .main { padding: 24px 16px; }
+            .cards, .review-list { grid-template-columns: 1fr; }
         }
-        .review-summary {
-            margin-top: 26px;
-            text-align: left;
-        }
-        .review-summary h2 {
-            margin-bottom: 12px;
-            font-size: 18px;
-        }
-        .review-item {
-            padding: 12px 14px;
-            margin-top: 8px;
-            border: 1px solid #d6e6f2;
-            border-radius: 12px;
-            background: rgba(255,255,255,.82);
-        }
-        .review-item strong { color: #2878b9; }
-        .review-stars { color: #f59e0b; float: right; }
-        .review-item p { margin: 7px 0 0; color: #536c80; line-height: 1.4; }
-        .review-empty { color: #668198; text-align: center; }
     </style>
 </head>
 <body>
-    <div class="card">
-        <h1>Статистика сайта</h1>
-        <p>remont-kotlov-almaty.com.kz</p>
-        <div class="count">{{ visits }}</div>
-        <button class="btn" onclick="location.reload()">Обновить</button>
-        <section class="review-summary">
-            <h2>Отзывы с сайта</h2>
-            <div id="reviewList"></div>
-        </section>
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="brand">
+                <strong>Аналитика</strong>
+                <span>remont-kotlov-almaty.com.kz</span>
+            </div>
+            <nav class="menu" aria-label="Меню админки">
+                <button class="menu-button active" type="button" data-view="stats">Посмотреть статистику</button>
+                <button class="menu-button" type="button" data-view="comments">Посмотреть комментарии</button>
+            </nav>
+        </aside>
+        <main class="main">
+            <div class="topbar">
+                <h1 id="pageTitle">Статистика</h1>
+                <button class="btn" type="button" onclick="location.reload()">Обновить</button>
+            </div>
+
+            <section class="view active" id="statsView">
+                <div class="cards">
+                    <article class="metric">
+                        <span>Просмотры сайта</span>
+                        <strong>{{ visits }}</strong>
+                    </article>
+                    <article class="metric">
+                        <span>Всего комментариев</span>
+                        <strong id="reviewCount">0</strong>
+                    </article>
+                    <article class="metric">
+                        <span>Средняя оценка</span>
+                        <strong id="averageRating">—</strong>
+                    </article>
+                </div>
+            </section>
+
+            <section class="view" id="commentsView">
+                <div class="panel">
+                    <div class="review-list" id="reviewList"></div>
+                </div>
+            </section>
+        </main>
     </div>
     <script>
         async function loadReviewStats() {
@@ -90,8 +177,13 @@
                 const reviews = await response.json();
                 if (!reviews.length) {
                     list.innerHTML = '<p class="review-empty">Отзывов пока нет.</p>';
+                    document.getElementById('reviewCount').textContent = '0';
+                    document.getElementById('averageRating').textContent = '—';
                     return;
                 }
+                document.getElementById('reviewCount').textContent = String(reviews.length);
+                const average = reviews.reduce((sum, review) => sum + (Number(review.rating) || 0), 0) / reviews.length;
+                document.getElementById('averageRating').textContent = average.toFixed(1);
                 list.innerHTML = reviews.map(review => {
                     const name = escapeHtml(review.name || 'Аноним');
                     const text = escapeHtml(review.text || '');
@@ -113,6 +205,16 @@
             div.textContent = value;
             return div.innerHTML;
         }
+        document.querySelectorAll('.menu-button').forEach(button => {
+            button.addEventListener('click', () => {
+                document.querySelectorAll('.menu-button').forEach(item => item.classList.remove('active'));
+                document.querySelectorAll('.view').forEach(view => view.classList.remove('active'));
+                button.classList.add('active');
+                const isComments = button.dataset.view === 'comments';
+                document.getElementById('pageTitle').textContent = isComments ? 'Комментарии' : 'Статистика';
+                document.getElementById(isComments ? 'commentsView' : 'statsView').classList.add('active');
+            });
+        });
         loadReviewStats();
     </script>
 </body>
