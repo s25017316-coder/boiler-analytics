@@ -107,6 +107,13 @@
         .review-item strong { color: #2878b9; }
         .review-stars { color: #f59e0b; float: right; }
         .review-item p { margin: 10px 0 0; color: #536c80; line-height: 1.45; }
+        .review-photo {
+            width: 100%;
+            max-height: 220px;
+            margin-top: 10px;
+            border-radius: 10px;
+            object-fit: cover;
+        }
         .review-empty { color: #668198; text-align: center; padding: 30px; }
         .btn {
             background: linear-gradient(135deg, #f97316, #ea580c);
@@ -184,7 +191,10 @@
                 document.getElementById('reviewCount').textContent = String(reviews.length);
                 const average = reviews.reduce((sum, review) => sum + (Number(review.rating) || 0), 0) / reviews.length;
                 document.getElementById('averageRating').textContent = average.toFixed(1);
-                list.innerHTML = reviews.map(review => {
+                const sortedReviews = reviews.slice().sort((a, b) =>
+                    (Number(b.rating) || 0) - (Number(a.rating) || 0)
+                );
+                list.innerHTML = sortedReviews.map(review => {
                     const name = escapeHtml(review.name || 'Аноним');
                     const text = escapeHtml(review.text || '');
                     const boiler = escapeHtml(review.boiler || '');
@@ -194,6 +204,7 @@
                         <span class="review-stars">${'★'.repeat(rating)}${'☆'.repeat(5 - rating)}</span>
                         ${boiler ? `<div style="margin-top:6px;color:#668198">${boiler}</div>` : ''}
                         <p>${text}</p>
+                        ${review.photo ? `<img class="review-photo" src="${review.photo}" alt="Фото к отзыву">` : ''}
                     </article>`;
                 }).join('');
             } catch (_) {
