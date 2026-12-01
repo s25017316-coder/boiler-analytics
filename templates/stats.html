@@ -5,34 +5,37 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Админка | Аналитика</title>
     <style>
+        * { box-sizing: border-box; }
         body {
-            background-color: #12151a;
-            color: #f1f5f9;
-            font-family: sans-serif;
+            min-height: 100vh;
+            margin: 0;
+            color: #10253d;
+            font-family: "Segoe UI", Arial, sans-serif;
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
-            margin: 0;
+            background: linear-gradient(145deg, #edf8ff 0%, #b8def5 58%, #75b5dc 100%);
         }
         .card {
-            background: #1e232b;
-            border: 1px solid #2e3642;
-            border-radius: 16px;
-            padding: 40px;
+            width: min(440px, calc(100% - 32px));
+            background: rgba(255,255,255,.78);
+            border: 1px solid rgba(255,255,255,.9);
+            border-radius: 24px;
+            padding: 38px;
             text-align: center;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            box-shadow: 0 20px 55px rgba(49,112,154,.24);
+            backdrop-filter: blur(12px);
         }
         h1 {
-            color: #f97316;
+            color: #2878b9;
             margin-top: 0;
             font-size: 24px;
         }
         .count {
             font-size: 64px;
             font-weight: bold;
-            color: #4ade80;
-            margin: 20px 0;
+            color: #f97316;
+            margin: 18px 0;
         }
         .btn {
             background: linear-gradient(135deg, #f97316, #ea580c);
@@ -47,6 +50,25 @@
         .btn:hover {
             box-shadow: 0 0 15px rgba(249, 115, 22, 0.4);
         }
+        .review-summary {
+            margin-top: 26px;
+            text-align: left;
+        }
+        .review-summary h2 {
+            margin-bottom: 12px;
+            font-size: 18px;
+        }
+        .review-item {
+            padding: 12px 14px;
+            margin-top: 8px;
+            border: 1px solid #d6e6f2;
+            border-radius: 12px;
+            background: rgba(255,255,255,.82);
+        }
+        .review-item strong { color: #2878b9; }
+        .review-stars { color: #f59e0b; float: right; }
+        .review-item p { margin: 7px 0 0; color: #536c80; line-height: 1.4; }
+        .review-empty { color: #668198; text-align: center; }
     </style>
 </head>
 <body>
@@ -55,6 +77,43 @@
         <p>remont-kotlov-almaty.com.kz</p>
         <div class="count">{{ visits }}</div>
         <button class="btn" onclick="location.reload()">Обновить</button>
+        <section class="review-summary">
+            <h2>Отзывы с сайта</h2>
+            <div id="reviewList"></div>
+        </section>
     </div>
+    <script>
+        async function loadReviewStats() {
+            const list = document.getElementById('reviewList');
+            try {
+                const response = await fetch('/reviews');
+                const reviews = await response.json();
+                if (!reviews.length) {
+                    list.innerHTML = '<p class="review-empty">Отзывов пока нет.</p>';
+                    return;
+                }
+                list.innerHTML = reviews.map(review => {
+                    const name = escapeHtml(review.name || 'Аноним');
+                    const text = escapeHtml(review.text || '');
+                    const boiler = escapeHtml(review.boiler || '');
+                    const rating = Number(review.rating) || 0;
+                    return `<article class="review-item">
+                        <strong>${name}</strong>
+                        <span class="review-stars">${'★'.repeat(rating)}${'☆'.repeat(5 - rating)}</span>
+                        ${boiler ? `<div style="margin-top:6px;color:#668198">${boiler}</div>` : ''}
+                        <p>${text}</p>
+                    </article>`;
+                }).join('');
+            } catch (_) {
+                list.innerHTML = '<p class="review-empty">Не удалось загрузить отзывы.</p>';
+            }
+        }
+        function escapeHtml(value) {
+            const div = document.createElement('div');
+            div.textContent = value;
+            return div.innerHTML;
+        }
+        loadReviewStats();
+    </script>
 </body>
 </html>
